@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Test-only consumer, no Activity/service/UI. Local socket fixtures require HTTP. -->
+    <application android:label="ARQS library consumer smoke tests" android:usesCleartextTraffic="true" />
+</manifest>

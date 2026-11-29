@@ -103,6 +103,7 @@ At the time of writing, the project includes:
 - the ARQS server
 - a Python HTTP API client
 - an experimental [Kotlin/JVM transport API](apis/kotlin/) for Android and JVM applications
+- an optional [Kotlin conventions library](apis/kotlin/conventions/) for payload-format interoperability
 - a desktop messages GUI
 - a Discord DM adapter
 
@@ -129,6 +130,21 @@ identity management, linking, sending, polling and ACKs, the
 [validation report](apis/kotlin/VALIDATION.md) for tested compatibility and limits.
 Use the Gradle dependency metadata or a composite source build to resolve required
 transitive dependencies; the library JAR alone is not a complete distribution.
+
+## Optional Kotlin conventions
+
+The experimental [Kotlin conventions library v0.1.0](apis/kotlin/conventions/)
+provides standard v1 headers, packet inspection, strict text/Base64/GZIP decoding,
+receipt/presence helpers, reaction helpers and human-readable rendering. It runs
+offline and is independently consumable as
+`us.voidpoint.arqs:arqs-conventions-kotlin:0.1.0`.
+
+Conventions are optional: the transport API has no dependency on this module and
+accepts custom headers and independent conventions. Standard-envelope packet types
+are open strings, including application-specific types. Sharing a payload format
+does not automatically give other applications an understanding of its semantics.
+Neither library automatically sends receipts or responds to presence packets.
+Both Kotlin library versions are independent of the ARQS server version.
 
 ## Project status
 

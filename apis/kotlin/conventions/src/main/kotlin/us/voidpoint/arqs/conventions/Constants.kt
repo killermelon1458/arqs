@@ -1,0 +1,26 @@
+package us.voidpoint.arqs.conventions
+
+/** Exact wire identifiers from the authoritative Python conventions module. */
+const val HEADER_ARQS_ENVELOPE = "arqs_envelope"
+const val HEADER_ARQS_TYPE = "arqs_type"
+const val HEADER_CONTENT_TYPE = "content_type"
+const val HEADER_CONTENT_TRANSFER_ENCODING = "content_transfer_encoding"
+const val HEADER_CONTENT_ENCODING = "content_encoding"
+const val HEADER_ENCRYPTION = "encryption"
+const val HEADER_RECEIPT_REQUEST = "receipt_request"
+const val HEADER_CORRELATION_ID = "correlation_id"
+const val HEADER_CAUSATION_ID = "causation_id"
+const val ARQS_ENVELOPE_V1 = "v1"
+const val TYPE_MESSAGE_V1 = "message.v1"
+const val TYPE_NOTIFICATION_V1 = "notification.v1"
+const val TYPE_SCRIPT_FAILURE_V1 = "script.failure.v1"
+const val TYPE_SCRIPT_FAILURE_TRACEBACK_V1 = "script.failure.traceback.v1"
+const val TYPE_RECEIPT_RECEIVED_V1 = "receipt.received.v1"
+const val TYPE_RECEIPT_PROCESSED_V1 = "receipt.processed.v1"
+const val TYPE_RECEIPT_READ_V1 = "receipt.read.v1"
+const val TYPE_REACTION_V1 = "reaction.v1"
+const val TYPE_COMMAND_V1 = "command.v1"
+const val TYPE_COMMAND_RESPONSE_V1 = "command.response.v1"
+const val TYPE_PRESENCE_PING_V1 = "presence.ping.v1"
+const val TYPE_PRESENCE_PONG_V1 = "presence.pong.v1"
+val CORE_V1_HEADERS: List<String> = listOf(HEADER_ARQS_ENVELOPE, HEADER_ARQS_TYPE, HEADER_CONTENT_TYPE, HEADER_CONTENT_TRANSFER_ENCODING, HEADER_CONTENT_ENCODING, HEADER_ENCRYPTION)

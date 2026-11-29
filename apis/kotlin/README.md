@@ -5,6 +5,18 @@ applications. The ARQS HTTP protocol is authoritative. This library handles
 transport only: no AppKit, conventions enforcement, automatic ACK, deduplication,
 outbox, persistent retries, background services or application interpretation.
 
+## Optional conventions module
+
+The separate [conventions module](conventions/README.md),
+`us.voidpoint.arqs:arqs-conventions-kotlin:0.1.0`, provides the Python conventions
+helpers for offline header construction, inspection, decoding and rendering.
+Transport has no dependency on it. It may be used alone or alongside transport;
+custom packet types and entirely independent conventions remain supported.
+
+To build both local Maven layouts without a publication task, use
+`./gradlew prepareLocalMavenRepository`. Generated files remain under ignored
+`build/repository`; see the conventions guide for independent consumer examples.
+
 ## Build and install
 
 Build with JDK 17 or newer (validated with JDK 21); runtime target is Java 8+.

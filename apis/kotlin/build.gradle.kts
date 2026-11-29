@@ -45,3 +45,17 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 publishing { publications { create<MavenPublication>("library") { from(components["java"]) } }
     repositories { maven { name = "localBuild"; url = uri(layout.buildDirectory.dir("repository")) } }
 }
+
+// Produce a local Maven layout through ordinary build/copy tasks; no publication.
+tasks.register<Sync>("localMavenRepository") {
+    dependsOn("jar", "sourcesJar", "javadocJar", "generatePomFileForLibraryPublication", "generateMetadataFileForLibraryPublication")
+    into(layout.buildDirectory.dir("repository/us/voidpoint/arqs/arqs-kotlin/$version"))
+    from(tasks.named("jar"))
+    from(tasks.named("sourcesJar"))
+    from(tasks.named("javadocJar"))
+    from(layout.buildDirectory.file("publications/library/pom-default.xml")) { rename { "arqs-kotlin-$version.pom" } }
+    from(layout.buildDirectory.file("publications/library/module.json")) { rename { "arqs-kotlin-$version.module" } }
+}
+tasks.register("prepareLocalMavenRepository") {
+    dependsOn("localMavenRepository", ":arqs-conventions-kotlin:localMavenRepository")
+}

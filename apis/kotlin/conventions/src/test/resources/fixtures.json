@@ -1,0 +1,1204 @@
+[
+  {
+    "name": "unicode",
+    "body": "Hello 🌍 雪\n",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "legacy",
+    "body": "Legacy 雪",
+    "headers": {},
+    "data": null
+  },
+  {
+    "name": "legacy-null",
+    "body": null,
+    "headers": {},
+    "data": null
+  },
+  {
+    "name": "legacy-empty",
+    "body": "",
+    "headers": {},
+    "data": null
+  },
+  {
+    "name": "null-body",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "empty-body",
+    "body": "",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "structured-data",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": {
+      "nested": [
+        true,
+        null,
+        9223372036854775807,
+        {
+          "雪": "🌍"
+        }
+      ]
+    }
+  },
+  {
+    "name": "body-before-data",
+    "body": "body",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": {
+      "ignored": "payload"
+    }
+  },
+  {
+    "name": "custom-type",
+    "body": "custom",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "myapp.sensor.v17",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "x-extension": {
+        "nested": [
+          1,
+          true,
+          null
+        ]
+      }
+    },
+    "data": null
+  },
+  {
+    "name": "case-insensitive-envelope",
+    "body": "text",
+    "headers": {
+      "arqs_envelope": " V1 ",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": " UTF-8 ",
+      "content_encoding": " IDENTITY ",
+      "encryption": " NONE "
+    },
+    "data": null
+  },
+  {
+    "name": "mime-text/plain",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "mime-TEXT/PLAIN",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "TEXT/PLAIN",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "mime-application/json",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "application/json",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "mime-application/vnd.myapp+json",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "application/vnd.myapp+json",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "mime-application/octet-stream",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "application/octet-stream",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "mime-application/xml",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "application/xml",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "mime-application/jsonish",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "application/jsonish",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-unicode",
+    "body": "aMOpbGxvIPCfjI0=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-binary",
+    "body": "AP+AAQ==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "application/octet-stream",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-latin1",
+    "body": "Y2Fm6Q==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; CHARSET=\"latin-1\"",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-utf16",
+    "body": "//7qlg==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-16",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-bom",
+    "body": "77u/aGVsbG8=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8-sig",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "charset-utf16le",
+    "body": "6pY=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf_16_le",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "charset-utf16be",
+    "body": "luo=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-16-be",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "charset-utf16-no-bom",
+    "body": "YQA=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-16",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "INVALID_TEXT"
+  },
+  {
+    "name": "charset-utf32le",
+    "body": "6pYAAA==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-32-le",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "charset-utf32-bom",
+    "body": "//4AAOqWAAA=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-32",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "charset-utf32-no-bom",
+    "body": "YQAAAA==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-32",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "INVALID_TEXT"
+  },
+  {
+    "name": "gzip-valid",
+    "body": "H4sIAAAAAAACA3OP8gxQ+DC/p1fh5exVALSvfusNAAAA",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-concat",
+    "body": "H4sIAAAAAAACA3OP8gxQ+DC/p1fh5exVALSvfusNAAAAH4sIAAAAAAACA1PIzS9KBQB59fWtBQAAAA==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-padded",
+    "body": "H4sIAAAAAAACA3OP8gxQ+DC/p1fh5exVALSvfusNAAAAAAA=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-truncated",
+    "body": "H4sIAAAAAAACA3OP8gxQ+DC/p1fh5exVALSvfusNAAA=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-bad-crc",
+    "body": "H4sIAAAAAAACA3OP8gxQ+DC/p1fh5exVALWvfusNAAAA",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-garbage",
+    "body": "H4sIAAAAAAACA3OP8gxQ+DC/p1fh5exVALSvfusNAAAAZ2FyYmFnZQ==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-header-crc-valid",
+    "body": "H4sIAgAAAAACAyUVc4/yDFD4ML+nV+Hl7FUAtK9+6w0AAAA=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-header-crc-invalid",
+    "body": "H4sIAgAAAAACAyQVc4/yDFD4ML+nV+Hl7FUAtK9+6w0AAAA=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "INVALID_GZIP"
+  },
+  {
+    "name": "gzip-reserved-flags",
+    "body": "H4sI4AAAAAACA3OP8gxQ+DC/p1fh5exVALSvfusNAAAA",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "INVALID_GZIP"
+  },
+  {
+    "name": "gzip-optional-fields",
+    "body": "H4sIHAAAAAACAwIAYWJuYW1lAGNvbW1lbnQAc4/yDFD4ML+nV+Hl7FUAtK9+6w0AAAA=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "gzip-empty",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "bounded-decompression",
+    "body": "H4sIAAAAAAACA+3BMQEAAADCoGzrX8oaHkABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArwbXn4oFoIYBAA==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "gzip",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "SIZE_LIMIT",
+    "limits": {
+      "max_transfer_bytes": 1000,
+      "max_decoded_bytes": 1024
+    }
+  },
+  {
+    "name": "base64-invalid-'YQ'",
+    "body": "YQ",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-invalid-'YQ='",
+    "body": "YQ=",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-invalid-'a==='",
+    "body": "a===",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-invalid-'YQ==\\n'",
+    "body": "YQ==\n",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-invalid-'-w=='",
+    "body": "-w==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-invalid-'雪'",
+    "body": "雪",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "base64-invalid-'===='",
+    "body": "====",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "invalid-utf8",
+    "body": "/w==",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "unsupported-transfer",
+    "body": "body",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "rot13",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "unsupported-content",
+    "body": "body",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "zstd",
+      "encryption": "none"
+    },
+    "data": null
+  },
+  {
+    "name": "unsupported-encryption",
+    "body": "ciphertext",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "age.v1"
+    },
+    "data": null
+  },
+  {
+    "name": "missing-required",
+    "body": "body",
+    "headers": {
+      "arqs_envelope": "v1"
+    },
+    "data": null
+  },
+  {
+    "name": "invalid-uuid-getter",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "correlation_id": "bad",
+      "causation_id": "bad",
+      "receipt_request": "received"
+    },
+    "data": null
+  },
+  {
+    "name": "mixed-receipts",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "receipt_request": [
+        " received ",
+        null,
+        "",
+        false,
+        true,
+        42,
+        [
+          null
+        ],
+        {
+          "x": "雪"
+        }
+      ]
+    },
+    "data": null
+  },
+  {
+    "name": "classify-receipt.received.v1",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "receipt.received.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "receipt_request": [
+        "received"
+      ]
+    },
+    "data": null
+  },
+  {
+    "name": "classify-receipt.custom.v3",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "receipt.custom.v3",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "receipt_request": [
+        "received"
+      ]
+    },
+    "data": null
+  },
+  {
+    "name": "classify-presence.ping.v1",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "presence.ping.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "receipt_request": [
+        "received"
+      ]
+    },
+    "data": null
+  },
+  {
+    "name": "classify-presence.pong.v1",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "presence.pong.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "receipt_request": [
+        "received"
+      ]
+    },
+    "data": null
+  },
+  {
+    "name": "classify-ping.v1",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "ping.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "receipt_request": [
+        "received"
+      ]
+    },
+    "data": null
+  },
+  {
+    "name": "classify-Receipt.read.v1",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "Receipt.read.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none",
+      "receipt_request": [
+        "received"
+      ]
+    },
+    "data": null
+  },
+  {
+    "name": "unknown-envelope",
+    "body": "hidden",
+    "headers": {
+      "arqs_envelope": "v2",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "UNSUPPORTED_ENVELOPE"
+  },
+  {
+    "name": "encrypted-legacy",
+    "body": "ciphertext",
+    "headers": {
+      "encryption": "age.v1"
+    },
+    "data": null,
+    "difference": "UNSUPPORTED_ENCRYPTION"
+  },
+  {
+    "name": "unknown-charset",
+    "body": "text",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=not-real",
+      "content_transfer_encoding": "utf-8",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "UNSUPPORTED_CHARSET"
+  },
+  {
+    "name": "null-unsupported-transfer",
+    "body": null,
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "rot13",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "UNSUPPORTED_TRANSFER_ENCODING"
+  },
+  {
+    "name": "error-before-data",
+    "body": "@@",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": {
+      "untrusted": "hidden"
+    },
+    "difference": "ERROR_RENDERING"
+  },
+  {
+    "name": "excess-base64-padding",
+    "body": "YWJj====",
+    "headers": {
+      "arqs_envelope": "v1",
+      "arqs_type": "message.v1",
+      "content_type": "text/plain; charset=utf-8",
+      "content_transfer_encoding": "base64",
+      "content_encoding": "identity",
+      "encryption": "none"
+    },
+    "data": null,
+    "difference": "INVALID_BASE64"
+  },
+  {
+    "name": "build-uuid-9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+    "op": "build",
+    "args": {
+      "arqs_type": "custom.event.v3",
+      "content_type": "application/json",
+      "correlation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "causation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    },
+    "body": "hello"
+  },
+  {
+    "name": "build-uuid-9B777B0E-6D7A-40B1-9C39-885D7BBD76A1",
+    "op": "build",
+    "args": {
+      "arqs_type": "custom.event.v3",
+      "content_type": "application/json",
+      "correlation_id": "9B777B0E-6D7A-40B1-9C39-885D7BBD76A1",
+      "causation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    },
+    "body": "hello"
+  },
+  {
+    "name": "build-uuid-9b777b0e6d7a40b19c39885d7bbd76a1",
+    "op": "build",
+    "args": {
+      "arqs_type": "custom.event.v3",
+      "content_type": "application/json",
+      "correlation_id": "9b777b0e6d7a40b19c39885d7bbd76a1",
+      "causation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    },
+    "body": "hello"
+  },
+  {
+    "name": "build-uuid-{9b777b0e-6d7a-40b1-9c39-885d7bbd76a1}",
+    "op": "build",
+    "args": {
+      "arqs_type": "custom.event.v3",
+      "content_type": "application/json",
+      "correlation_id": "{9b777b0e-6d7a-40b1-9c39-885d7bbd76a1}",
+      "causation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    },
+    "body": "hello"
+  },
+  {
+    "name": "build-uuid-urn:uuid:9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+    "op": "build",
+    "args": {
+      "arqs_type": "custom.event.v3",
+      "content_type": "application/json",
+      "correlation_id": "urn:uuid:9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "causation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    },
+    "body": "hello"
+  },
+  {
+    "name": "build-uuid-bad",
+    "op": "build",
+    "args": {
+      "arqs_type": "custom.event.v3",
+      "content_type": "application/json",
+      "correlation_id": "bad",
+      "causation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    },
+    "body": "hello"
+  },
+  {
+    "name": "build-defaults",
+    "op": "build",
+    "args": {
+      "arqs_type": "message.v1",
+      "content_type": "text/plain"
+    }
+  },
+  {
+    "name": "build-precedence",
+    "op": "build",
+    "body": "text",
+    "args": {
+      "arqs_type": "custom.sensor.v9",
+      "content_type": "text/plain",
+      "receipt_request": [
+        " received ",
+        false,
+        null,
+        "",
+        42
+      ],
+      "correlation_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "extra_headers": {
+        "arqs_type": "wrong",
+        "receipt_request": [
+          "wrong"
+        ],
+        "correlation_id": "wrong",
+        "x-custom": {
+          "nested": [
+            1,
+            null,
+            true
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "build-optional-preservation",
+    "op": "build",
+    "args": {
+      "arqs_type": "custom",
+      "content_type": "text/plain",
+      "extra_headers": {
+        "receipt_request": [
+          "preserved"
+        ],
+        "correlation_id": "bad"
+      }
+    }
+  },
+  {
+    "name": "meta-None",
+    "op": "meta",
+    "args": {
+      "client": "python-peer",
+      "adapter": "discord",
+      "extra_meta": null
+    }
+  },
+  {
+    "name": "meta-{'client': None, 'adapter': 'override', 'x': [True, None]}",
+    "op": "meta",
+    "args": {
+      "client": "python-peer",
+      "adapter": "discord",
+      "extra_meta": {
+        "client": null,
+        "adapter": "override",
+        "x": [
+          true,
+          null
+        ]
+      }
+    }
+  },
+  {
+    "name": "receipt-True",
+    "op": "receipt",
+    "args": {
+      "receipt_arqs_type": "receipt.read.v1",
+      "original_headers": null,
+      "original_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    }
+  },
+  {
+    "name": "receipt-False",
+    "op": "receipt",
+    "args": {
+      "receipt_arqs_type": "receipt.read.v1",
+      "original_headers": {
+        "arqs_envelope": "v1",
+        "arqs_type": "message.v1",
+        "content_type": "text/plain; charset=utf-8",
+        "content_transfer_encoding": "utf-8",
+        "content_encoding": "identity",
+        "encryption": "none",
+        "correlation_id": "9B777B0E-6D7A-40B1-9C39-885D7BBD76A1",
+        "receipt_request": [
+          "received"
+        ]
+      },
+      "original_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    }
+  },
+  {
+    "name": "reaction-{'emoji': '🔥', 'emoji_name': 'fire'}",
+    "op": "reaction",
+    "args": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji": "🔥",
+      "emoji_name": "fire"
+    },
+    "data": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji": "🔥",
+      "emoji_name": "fire",
+      "action": "set"
+    }
+  },
+  {
+    "name": "reaction-{'emoji_name': '::party_blob::'}",
+    "op": "reaction",
+    "args": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji_name": "::party_blob::"
+    },
+    "data": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji_name": "::party_blob::",
+      "action": "set"
+    }
+  },
+  {
+    "name": "reaction-{'emoji_id': '42', 'emoji': '🔥'}",
+    "op": "reaction",
+    "args": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji_id": "42",
+      "emoji": "🔥"
+    },
+    "data": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji_id": "42",
+      "emoji": "🔥",
+      "action": "set"
+    }
+  },
+  {
+    "name": "reaction-{'emoji': '雪\\n\"\\\\'}",
+    "op": "reaction",
+    "args": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji": "雪\n\"\\"
+    },
+    "data": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji": "雪\n\"\\",
+      "action": "set"
+    }
+  },
+  {
+    "name": "reaction-{'emoji_name': 'emoji name'}",
+    "op": "reaction",
+    "args": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji_name": "emoji name"
+    },
+    "data": {
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1",
+      "source_platform": " Discord ",
+      "source_user_id": " 123 ",
+      "emoji_name": "emoji name",
+      "action": "set"
+    }
+  },
+  {
+    "name": "reaction-data-None",
+    "op": "reaction",
+    "data": null
+  },
+  {
+    "name": "reaction-data-{}",
+    "op": "reaction",
+    "data": {}
+  },
+  {
+    "name": "reaction-data-{'reaction_key': ' explicit '}",
+    "op": "reaction",
+    "data": {
+      "reaction_key": " explicit "
+    }
+  },
+  {
+    "name": "reaction-data-{'emoji_name': ':blob:', 'action': 'remove'}",
+    "op": "reaction",
+    "data": {
+      "emoji_name": ":blob:",
+      "action": "remove"
+    }
+  },
+  {
+    "name": "reaction-data-{'emoji': '🔥', 'action': 'unknown'}",
+    "op": "reaction",
+    "data": {
+      "emoji": "🔥",
+      "action": "unknown"
+    }
+  },
+  {
+    "name": "reaction-data-{'emoji': '🔥', 'source_platform': '', 'source_user_id': 'x', 'for_packet_id': '9b777b0e-6d7a-40b1-9c39-885d7bbd76a1'}",
+    "op": "reaction",
+    "data": {
+      "emoji": "🔥",
+      "source_platform": "",
+      "source_user_id": "x",
+      "for_packet_id": "9b777b0e-6d7a-40b1-9c39-885d7bbd76a1"
+    }
+  }
+]
