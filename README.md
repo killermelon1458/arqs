@@ -115,14 +115,14 @@ The GUI client provides a simple local messaging interface on top of the same tr
 
 ## Kotlin/JVM transport API
 
-The experimental **Kotlin ARQS API v0.1.0** lives in [`apis/kotlin/`](apis/kotlin/).
+The experimental **Kotlin ARQS API v0.1.1** lives in [`apis/kotlin/`](apis/kotlin/).
 It is a low-level transport peer of the Python API, using suspending, cancellable
 HTTP operations for Android and ordinary JVM applications. It targets Java 8+
 and Android API 26+; the core library builds without an Android SDK.
 
 The Kotlin API is in early development. Its API and behavior may change as real
 Android application integration informs improvements. Its version is independent
-of the ARQS server version; v0.1.0 does not designate a repository-wide release.
+of the ARQS server version; v0.1.1 does not designate a repository-wide release.
 
 See the [Kotlin API guide](apis/kotlin/README.md) for building, Gradle consumption,
 identity management, linking, sending, polling and ACKs, the

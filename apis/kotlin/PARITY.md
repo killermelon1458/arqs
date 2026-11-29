@@ -13,8 +13,8 @@ map to `JsonObject`. All listed parameter names follow their camelCase equivalen
 
 | Python operation | Kotlin | Python parameters and defaults | Notes |
 |---|---|---|---|
-| `__init__` | `constructor` | `base_url`<br>`api_key=None`<br>`timeout=30.0`<br>`api_key_header=DEFAULT_API_KEY_HEADER`<br>`user_agent='arqs_api.py/1.0'`<br>`transport_policy='prefer_https'`<br>`allow_local_http_auth=True`<br>`trace_hook=None` | See configuration table. |
-| `from_identity_file` | `fromIdentityFile` | `base_url`<br>`identity_path`<br>`timeout=30.0`<br>`api_key_header=DEFAULT_API_KEY_HEADER`<br>`user_agent='arqs_api.py/1.0'`<br>`transport_policy='prefer_https'`<br>`allow_local_http_auth=True` | Also accepts traceHook; loads identity before allocating transport. |
+| `__init__` | `constructor` | `base_url`<br>`api_key=None`<br>`timeout=30.0`<br>`api_key_header=DEFAULT_API_KEY_HEADER`<br>`user_agent='arqs_api.py/1.1.0'`<br>`transport_policy='prefer_https'`<br>`allow_local_http_auth=True`<br>`trace_hook=None` | See configuration table. |
+| `from_identity_file` | `fromIdentityFile` | `base_url`<br>`identity_path`<br>`timeout=30.0`<br>`api_key_header=DEFAULT_API_KEY_HEADER`<br>`user_agent='arqs_api.py/1.1.0'`<br>`transport_policy='prefer_https'`<br>`allow_local_http_auth=True` | Also accepts traceHook; loads identity before allocating transport. |
 | `set_api_key` | `setApiKey` | `api_key` | Equivalent transport operation / local state behavior. |
 | `adopt_identity` | `adoptIdentity` | `identity` | Equivalent transport operation / local state behavior. |
 | `set_trace_hook` | `setTraceHook` | `trace_hook` | Metadata-only typed TraceEvent callback. |
@@ -45,7 +45,7 @@ map to `JsonObject`. All listed parameter names follow their camelCase equivalen
 | api_key | apiKey / setApiKey | null; atomic snapshot, setter clears inconsistent identity. |
 | timeout | timeout | 30.0 seconds; positive finite value; immutable. |
 | api_key_header | apiKeyHeader | X-ARQS-API-Key; Authorization also accepted, case-insensitive configuration. |
-| user_agent | userAgent | arqs-kotlin/0.1.0 (intentional language-specific value). |
+| user_agent | userAgent | arqs-kotlin/0.1.1 (intentional language-specific value). |
 | transport_policy | transportPolicy | PREFER_HTTPS; enum values ALLOW_HTTP / PREFER_HTTPS / REQUIRE_HTTPS. |
 | allow_local_http_auth | allowLocalHttpAuth | true; private/link-local/loopback literals or localhost. |
 | trace_hook | setTraceHook / constructor traceHook | null; typed metadata-only callback. |
@@ -106,12 +106,10 @@ contains the credential for Python interoperability.
 
 - Coroutine suspending calls replace synchronous blocking network calls. HTTP
   cancellation cancels the underlying request; explicit file helpers remain blocking.
-- All redirects are refused. Python ordinary requests use urllib's redirect
-  behavior, which can forward custom auth headers. Probes observe Location only.
-- Python traces include raw request/response bodies, including credentials returned
-  by registration/rotation. Kotlin traces contain neither bodies nor headers.
-- Registration obeys transport policy even without an existing API key because it
-  returns one. Python only enforces its policy on requests marked require_auth.
+- Both hardened clients refuse ordinary redirects and enforce registration transport
+  policy. Probes observe Location only and recommend verified HTTPS candidates.
+- Python optionally enables sanitized packet payload traces; Kotlin remains strictly
+  metadata-only. Neither traces returned control-plane credentials or error bodies.
 - Public health/stats can optionally authenticate; Python's methods do not expose
   that option, although server observability can require a node key.
 - Typed UUIDs/enums, immutable configuration, atomic credential snapshots and
@@ -138,3 +136,21 @@ contains the credential for Python interoperability.
   identical; the semantic wire-request comparison checks the protocol contract.
 
 No protected Python or server files were changed to implement these differences.
+
+## Hardening parity (Python 1.1.0 / Kotlin transport 0.1.1)
+
+| Python | Kotlin | Contract |
+| --- | --- | --- |
+| `DEFAULT_MAX_RESPONSE_BYTES` | `ARQSClient.DEFAULT_MAX_RESPONSE_BYTES` | 67,108,864 bytes |
+| `max_response_bytes` constructor/factory/property | `maxResponseBytes` mutable property | Validated finite per-client parser-byte cap |
+| `poll_inbox(max_response_bytes=...)` | additive `pollInbox(..., maxResponseBytes=...)` | Per-poll override; defaults unchanged |
+| `ARQSResponseTooLargeError` | `ARQSResponseTooLargeError` | limit, declared/observed lower-bound lengths, HTTP status; no body |
+| `ARQSProtocolError` | `ARQSProtocolError` | Framing and UTF-8 failures; Python JSONDecodeError remains distinct |
+| `ARQSHTTPError.redirect_url` | `ARQSHTTPError.redirectUrl` | Refused destination without userinfo/query/fragment |
+| No transparent HTTP decompression | `maxWireResponseBytes` property | Kotlin additionally bounds compressed input before transparent gzip |
+| `trace_payloads=False` | No payload trace opt-in | Python packet-only sanitized opt-in; Kotlin metadata-only |
+
+Kotlin validates limits through `Int.MAX_VALUE-8`; Python through `sys.maxsize-1`.
+Neither accepts unlimited mode. Kotlin retains original constructor, factory and
+polling JVM descriptors/default bridges; additions do not require recompiling
+existing consumers. Both keep explicit ACK and no implicit retry or deletion.

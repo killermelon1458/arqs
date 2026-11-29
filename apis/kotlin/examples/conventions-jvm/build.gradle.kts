@@ -7,7 +7,7 @@ kotlin {
 }
 java { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
 dependencies {
-    if (consumerMode != "conventions") implementation("us.voidpoint.arqs:arqs-kotlin:0.1.0")
+    if (consumerMode != "conventions") implementation("us.voidpoint.arqs:arqs-kotlin:0.1.1")
     if (consumerMode != "transport") implementation("us.voidpoint.arqs:arqs-conventions-kotlin:0.1.0")
 }
 application { mainClass.set("MainKt") }

@@ -6,7 +6,7 @@ plugins {
     `maven-publish`
 }
 group = "us.voidpoint.arqs"
-version = "0.1.0"
+version = "0.1.1"
 repositories { mavenCentral() }
 dependencyLocking { lockAllConfigurations() }
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_1_8) } }

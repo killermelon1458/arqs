@@ -35,7 +35,7 @@ From this directory:
 ./gradlew publishToMavenLocal
 ```
 
-Artifacts: `build/libs/arqs-kotlin-0.1.0.jar`, sources and Javadoc companion JARs.
+Artifacts: `build/libs/arqs-kotlin-0.1.1.jar`, sources and Javadoc companion JARs.
 The documentation companion JAR contains this guide and [PARITY.md](PARITY.md)
 as Markdown; source KDoc is in the sources JAR. It is not generated HTML Javadoc. The library is not a fat JAR:
 use Gradle/Maven metadata to obtain transitive dependencies.
@@ -47,7 +47,7 @@ repositories {
     maven { url = uri("/path/to/arqs/apis/kotlin/build/repository") }
     mavenCentral()
 }
-dependencies { implementation("us.voidpoint.arqs:arqs-kotlin:0.1.0") }
+dependencies { implementation("us.voidpoint.arqs:arqs-kotlin:0.1.1") }
 ```
 
 Alternatively use `includeBuild("/path/to/arqs/apis/kotlin")` in consumer settings,
@@ -182,8 +182,8 @@ Catch `CancellationException` separately and rethrow it. It is never converted t
 a connection failure. `ARQSHTTPError` includes `statusCode`, parsed `detail`,
 `responseJson`, and `responseText`; non-JSON HTTP failures retain raw response text.
 `ARQSConnectionError` covers I/O and timeout failures. `ARQSInsecureTransportError`
-reports policy rejection. `ARQSProtocolError` reports malformed successful
-responses; their parser causes are omitted to keep payloads out of stack traces.
+reports policy rejection. `ARQSProtocolError` reports malformed HTTP framing,
+UTF-8, or successful JSON/model responses; their parser causes are omitted to keep payloads out of stack traces.
 Local argument errors use `IllegalArgumentException`.
 
 ```kotlin
@@ -340,7 +340,7 @@ android {
     }
 }
 dependencies {
-    implementation("us.voidpoint.arqs:arqs-kotlin:0.1.0")
+    implementation("us.voidpoint.arqs:arqs-kotlin:0.1.1")
     // Needed by the application if it uses Dispatchers.Main:
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }
@@ -378,3 +378,76 @@ If working directly from a source checkout without a generated Maven repository,
 use `includeBuild("/absolute/path/to/arqs/apis/kotlin")` in consumer settings and
 the same `implementation` coordinate. Gradle then builds the library and resolves
 its dependencies directly; no publication or manually distributed JAR is needed.
+
+## HTTP hardening in transport 0.1.1
+
+Every successful or unsuccessful response has a finite **64 MiB (67,108,864 byte)**
+default budget. Set `client.maxResponseBytes` before use, or supply the additive
+poll overload without modifying the default:
+
+```kotlin
+val client = ARQSClient("https://relay.example").apply {
+    maxResponseBytes = 4L * 1024 * 1024
+    // Additional encoded-input budget, before transparent HTTP gzip expansion.
+    maxWireResponseBytes = 4L * 1024 * 1024
+}
+// Adopt an identity first, using the existing helpers.
+try {
+    val deliveries = client.pollInbox(limit = 10, maxResponseBytes = 2L * 1024 * 1024)
+    // Application chooses when to ACK; polling and decoding never do so.
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (large: ARQSResponseTooLargeError) {
+    println("HTTP ${large.statusCode}: budget ${large.limit}, observed ${large.observedLength}")
+    // Application may reduce limit/batch or select an appropriate trusted cap.
+}
+```
+
+Both properties validate `1..Int.MAX_VALUE-8`; zero/unlimited is rejected. Policies
+are snapshotted per call. `maxResponseBytes` counts bytes delivered to JSON after
+transparent HTTP gzip; `maxWireResponseBytes` separately bounds encoded body input,
+including long compressed headers before any output. A per-poll override changes
+only the parser budget; increase the wire budget separately if necessary. No
+maximum-sized buffer is preallocated. Reads request at most 8192 bytes and the
+remaining budget plus one detection byte; Okio/decompression may additionally
+buffer bounded internal segments. Reliable Content-Length permits early rejection;
+unknown/chunked and expanded responses are independently counted. Invalid lengths,
+truncated framing and invalid UTF-8 fail rather than parsing a truncated prefix.
+Discovery inspects headers/status without collecting response bodies.
+
+`ARQSResponseTooLargeError : ARQSError` exposes `limit`, optional `declaredLength`,
+optional `observedLength` (a lower bound), optional `statusCode`, and `phase`
+(`"wire"` or `"decoded"`). It retains no body or parser cause. Rejection cancels and
+closes the response; it never retries, ACKs, deletes or adjusts batching. No
+unchecked ordinary reader/decoder/cleanup exception may escape the HTTP callback
+and strand the coroutine. Cancellation still cancels the call and remains
+cancellation. Existing timeouts and concurrent send/poll semantics are preserved.
+
+Polling is non-consuming. Reduce the batch and poll again, or choose a larger
+trusted budget if a single packet is too large. TTL still runs. Send, registration
+and rotation may commit before a failed response: recovery is application-owned;
+never blindly repeat registration/rotation, and preserve packet ID and payload for
+a caller-chosen send retry. No recovery framework is included.
+
+The byte cap is not a heap guarantee. Strings, JSON models, copies, retained errors,
+and concurrent calls can multiply memory use. Mobile clients should choose smaller
+budgets and batches and bound their own concurrent calls. The server's packet cap
+excludes wrapper metadata: a packet-sized HTTP cap rejects even a legitimate
+single maximum-sized packet. The default supports the current maximum default
+batch (roughly 50 MiB), not every configurable server. CPU/parser depth, total
+heap, and persistent retry policy remain outside this byte-limit mechanism.
+
+Redirects remain refused, including same-origin redirects. `ARQSHTTPError.redirectUrl`
+provides an optional destination without userinfo/query/fragment; never use it to
+forward credentials automatically. Registration obeys `REQUIRE_HTTPS` even without
+an input key. Traces remain metadata-only, including limit-failure status; no
+payload diagnostic opt-in is added to Kotlin. Explicitly accessed error data is
+still sensitive. Strict UTF-8 can reject malformed responses accepted through
+replacement characters by 0.1.0.
+
+Original constructor, factory, and polling JVM descriptors and default-call bridges
+are retained. New validated properties and an additive polling overload avoid a
+binary-breaking constructor change. A consumer compiled against 0.1.0 was executed
+unchanged with 0.1.1. Conventions remains independently versioned at 0.1.0 and has
+no new transport dependency. See the hardening implementation report under
+`../../tests/http_client_hardening/` for exact validation and compatibility limits.

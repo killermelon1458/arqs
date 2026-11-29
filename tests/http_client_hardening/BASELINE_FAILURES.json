@@ -1,0 +1,10 @@
+{
+  "commit": "6b10e4355fa5eedca667f8e36e1fd07839a1a5f3",
+  "python_desired_failures": 6,
+  "kotlin_desired_failures": 3,
+  "files": {
+    "python_strict_observations.json": "09edb9a251803efc32e1470916b9bfa74f353e2e9cce270720906fadf893486a",
+    "kotlin_desired_run.log": "fa890d3ce8378289c8bc00fa689979cb33b61e0751c159232a88571abbccf848",
+    "python_strict_run.log": "dc6cfbdf73f36dd91185ec7bf5a35e5a6473fb2fdacb1e49c993088e4af3987f"
+  }
+}

@@ -38,4 +38,26 @@ class TransportSmokeTest {
             }
         }
     }
+    @Test fun deviceResponseLimitRejectsWithoutExposingContent() = runBlocking {
+        ServerSocket(0).use { server ->
+            val responder = Thread {
+                server.accept().use { socket ->
+                    val reader=socket.getInputStream().bufferedReader()
+                    while (!reader.readLine().isNullOrEmpty()) { }
+                    val body="""{"status":"synthetic-sensitive-content","time":"2026-01-01T00:00:00Z"}"""
+                    socket.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Length: ${body.toByteArray().size}\r\nConnection: close\r\n\r\n"+body).toByteArray())
+                }
+            }.apply { start() }
+            ARQSClient("http://127.0.0.1:${server.localPort}",transportPolicy=TransportPolicy.ALLOW_HTTP).use { client ->
+                client.maxResponseBytes=16
+                try { client.health(); fail("Expected limit rejection") }
+                catch (error:ARQSResponseTooLargeError) {
+                    assertEquals(16L,error.limit)
+                    assertFalse(error.toString().contains("synthetic-sensitive-content"))
+                }
+            }
+            responder.join(3000); assertFalse(responder.isAlive)
+        }
+    }
+
 }

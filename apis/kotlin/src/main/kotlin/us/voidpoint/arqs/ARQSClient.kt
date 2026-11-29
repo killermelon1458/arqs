@@ -3,6 +3,12 @@ package us.voidpoint.arqs
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
+import java.net.ProtocolException
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import okio.Buffer
+import okio.ForwardingSource
+import okio.buffer
 import java.net.InetAddress
 import java.util.Locale
 import java.util.UUID
@@ -26,7 +32,7 @@ class ARQSClient(
     apiKey: String? = null,
     val timeout: Double = 30.0,
     apiKeyHeader: String = "X-ARQS-API-Key",
-    val userAgent: String = "arqs-kotlin/0.1.0",
+    val userAgent: String = "arqs-kotlin/0.1.1",
     val transportPolicy: TransportPolicy = TransportPolicy.PREFER_HTTPS,
     val allowLocalHttpAuth: Boolean = true,
     traceHook: ARQSTraceHook? = null,
@@ -48,6 +54,14 @@ class ARQSClient(
     val lastRequestRequestedUrl: String? get() = lastRequest?.requestedUrl
     val lastRequestFinalUrl: String? get() = lastRequest?.finalUrl
     val lastRequestRedirected: Boolean get() = lastRequest?.redirected ?: false
+    /** Parser-delivered bytes, after transparent HTTP gzip expansion. Snapshot per call. */
+    @Volatile var maxResponseBytes: Long = DEFAULT_MAX_RESPONSE_BYTES
+        set(value) { validateLimit(value); field = value }
+    /** Encoded body budget, before HTTP decompression. Independent finite guard. */
+    @Volatile var maxWireResponseBytes: Long = DEFAULT_MAX_RESPONSE_BYTES
+        set(value) { validateLimit(value); field = value }
+    private data class ResponseBudget(val decoded: Long, val wire: Long, val readBody: Boolean)
+    private class BudgetIOException(val error: ARQSResponseTooLargeError) : IOException("ARQS response limit exceeded")
     private val lifecycle = Mutex()
     private val closed = AtomicBoolean(false)
     private val http: OkHttpClient
@@ -58,7 +72,41 @@ class ARQSClient(
             // OkHttp otherwise follows a 503 Retry-After: 0 even with connection retry disabled.
             .addNetworkInterceptor { chain ->
                 val response = chain.proceed(chain.request())
-                if (response.code == 503) response.newBuilder().header("Retry-After", "1").build() else response
+                val budget = chain.request().tag(ResponseBudget::class.java)!!
+                val original = response.body
+                try {
+                    val declared = declaredLength(response)
+                    if (!budget.readBody) return@addNetworkInterceptor response
+                    if (declared != null && declared > budget.wire) {
+                        chain.call().cancel()
+                        throw BudgetIOException(ARQSResponseTooLargeError(budget.wire, declared, null, response.code, "wire"))
+                    }
+                    val wrapped = original?.let { body ->
+                        val source = object : ForwardingSource(body.source()) {
+                            var observed = 0L
+                            override fun read(sink: Buffer, byteCount: Long): Long {
+                                val count = super.read(sink, minOf(byteCount, budget.wire - observed + 1))
+                                if (count > 0) observed += count
+                                if (observed > budget.wire) {
+                                    chain.call().cancel()
+                                    throw BudgetIOException(ARQSResponseTooLargeError(budget.wire, declared, observed, response.code, "wire"))
+                                }
+                                return count
+                            }
+                        }.buffer()
+                        object : ResponseBody() {
+                            override fun contentType() = body.contentType()
+                            override fun contentLength() = body.contentLength()
+                            override fun source() = source
+                        }
+                    }
+                    response.newBuilder().body(wrapped).apply {
+                        if (response.code == 503) header("Retry-After", "1")
+                    }.build()
+                } catch (e: Exception) {
+                    try { response.close() } catch (close: Exception) { e.addSuppressed(close) }
+                    throw e
+                }
             }
             .connectTimeout(millis(timeout), TimeUnit.MILLISECONDS)
             .readTimeout(millis(timeout), TimeUnit.MILLISECONDS)
@@ -134,10 +182,17 @@ class ARQSClient(
             put("data", data); put("meta", meta); if (ttlSeconds != null) put("ttl_seconds", ttlSeconds)
         }, auth = true))
     }
-    suspend fun pollInbox(wait: Int = 0, limit: Int = 100, requestTimeout: Double? = null): List<Delivery> {
+    // Preserve the original JVM descriptor and its Kotlin default-argument bridge.
+    suspend fun pollInbox(wait: Int = 0, limit: Int = 100, requestTimeout: Double? = null): List<Delivery> =
+        pollInbox(wait, limit, requestTimeout, maxResponseBytes)
+
+    /** Per-poll parser byte budget; does not change the client's defaults or ACK. */
+    suspend fun pollInbox(wait: Int = 0, limit: Int = 100, requestTimeout: Double? = null,
+                          maxResponseBytes: Long): List<Delivery> {
+        validateLimit(maxResponseBytes)
         val result = request("GET", "/inbox", auth = true,
             query = mapOf("wait" to wait.toString(), "limit" to limit.toString()),
-            seconds = requestTimeout ?: maxOf(timeout, wait.toDouble() + 5))
+            seconds = requestTimeout ?: maxOf(timeout, wait.toDouble() + 5), responseLimit = maxResponseBytes)
         return decode(decode<JsonObject>(result)["deliveries"] ?: JsonArray(emptyList()))
     }
     suspend fun ackDelivery(deliveryId: UUID, status: AckStatus = AckStatus.HANDLED): JsonObject =
@@ -179,15 +234,16 @@ class ARQSClient(
     private suspend fun probe(base: String, seconds: Double): TransportProbeAttempt {
         val url = "$base/health"
         return try {
-            val result = execute(Request.Builder().url(url).header("Accept", "application/json").header("User-Agent", userAgent).build(), seconds)
-            val final = result.location?.let { url.toHttpUrl().resolve(it)?.toString() } ?: url
+            val result = execute(Request.Builder().url(url).header("Accept", "application/json").header("User-Agent", userAgent).build(), seconds, readBody = false)
+            val final = result.location?.let { safeDestination(url, it) } ?: url
             TransportProbeAttempt(url, final, true, final != url, result.code.toLong(), null)
-        } catch (e: ARQSConnectionError) { TransportProbeAttempt(url, null, false, false, null, "Connection failed") }
+        } catch (e: ARQSError) { TransportProbeAttempt(url, null, false, false, null, "Connection failed") }
     }
 
     private suspend fun request(
         method: String, path: String, body: JsonObject? = null, auth: Boolean = false,
         query: Map<String, String> = emptyMap(), seconds: Double = timeout, credential: String? = credentials.key,
+        responseLimit: Long = maxResponseBytes,
     ): JsonElement {
         check(!closed.get()) { "Client is closed" }
         if (auth && credential.isNullOrEmpty()) throw ARQSError("This request requires an API key")
@@ -204,9 +260,10 @@ class ARQSClient(
         builder.method(method, body?.toString()?.toRequestBody("application/json; charset=utf-8".toMediaType())
             ?: if (method == "POST") ByteArray(0).toRequestBody(null) else null)
         emit(TraceEvent("http_request", method, tracePath(path)))
-        val result = try { execute(builder.build(), seconds) } catch (e: ARQSConnectionError) {
+        val result = try { execute(builder.build(), seconds, responseLimit) } catch (e: ARQSError) {
             lastRequest = RequestObservation(url.toString(), null, false)
-            emit(TraceEvent("http_transport_error", method, tracePath(path))); throw e
+            emit(TraceEvent(if (e is ARQSResponseTooLargeError) "http_response_too_large" else "http_transport_error",
+                method, tracePath(path), (e as? ARQSResponseTooLargeError)?.statusCode)); throw e
         }
         lastRequest = RequestObservation(url.toString(), url.toString(), result.code in 300..399)
         emit(TraceEvent(if (result.code in 200..299) "http_response" else "http_response_error", method, tracePath(path), result.code))
@@ -214,30 +271,80 @@ class ARQSClient(
             catch (e: SerializationException) {
                 if (result.code !in 200..299) null else throw ARQSProtocolError("Invalid JSON response")
             }
-        if (result.code !in 200..299) throw ARQSHTTPError(result.code, (parsed as? JsonObject)?.get("detail") ?: parsed ?: JsonPrimitive(result.text), parsed, result.text)
+        if (result.code !in 200..299) throw ARQSHTTPError(result.code, (parsed as? JsonObject)?.get("detail") ?: parsed ?: JsonPrimitive(result.text), parsed, result.text).also {
+            it.redirectUrl = result.location?.let { location -> safeDestination(url.toString(), location) }
+        }
         return parsed ?: JsonNull
     }
     private data class WireResponse(val code: Int, val text: String, val location: String?)
-    private suspend fun execute(request: Request, seconds: Double): WireResponse = suspendCancellableCoroutine { continuation ->
+    private suspend fun execute(request: Request, seconds: Double, responseLimit: Long = maxResponseBytes,
+                                readBody: Boolean = true): WireResponse = suspendCancellableCoroutine { continuation ->
         require(seconds.isFinite() && seconds > 0) { "Request timeout must be positive and finite" }
+        validateLimit(responseLimit)
         if (closed.get()) { continuation.resumeWithException(IllegalStateException("Client is closed")); return@suspendCancellableCoroutine }
-        // Derived clients share dispatcher/pool; read timeout and whole-call timeout both cover the poll.
+        val budget = ResponseBudget(responseLimit, maxWireResponseBytes, readBody)
+        // Derived clients share dispatcher/pool; both deadlines cover long-poll reads.
         val call = http.newBuilder().readTimeout(millis(seconds), TimeUnit.MILLISECONDS)
-            .callTimeout(millis(seconds), TimeUnit.MILLISECONDS).build().newCall(request)
+            .callTimeout(millis(seconds), TimeUnit.MILLISECONDS).build()
+            .newCall(request.newBuilder().tag(ResponseBudget::class.java, budget).build())
         continuation.invokeOnCancellation { call.cancel() }
-        call.enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                if (continuation.isActive) continuation.resumeWithException(ARQSConnectionError("ARQS connection failed", e))
+        fun failure(e: Exception) {
+            val mapped = when (e) {
+                is CancellationException -> e
+                is BudgetIOException -> e.error
+                is ARQSError -> e
+                is ProtocolException -> ARQSProtocolError("Invalid HTTP response framing")
+                is IOException -> ARQSConnectionError("ARQS response read failed", e)
+                else -> ARQSProtocolError("Invalid HTTP response")
             }
+            if (continuation.isActive) continuation.resumeWithException(mapped)
+        }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) = failure(e)
             override fun onResponse(call: Call, response: Response) {
                 try {
-                    val value = response.use { WireResponse(it.code, it.body?.string().orEmpty(), it.header("Location").takeIf { _ -> it.code in 300..399 }) }
+                    val value = response.use {
+                        val text = if (readBody) readBounded(it, budget.decoded, call) else ""
+                        WireResponse(it.code, text, it.header("Location").takeIf { _ -> it.code in 300..399 })
+                    }
                     if (continuation.isActive) continuation.resume(value)
-                } catch (e: IOException) {
-                    if (continuation.isActive) continuation.resumeWithException(ARQSConnectionError("ARQS response read failed", e))
+                } catch (e: Exception) {
+                    // Includes reader/decoder/limit/cleanup runtime failures. Never strand
+                    // a continuation or convert coroutine cancellation into a network error.
+                    failure(e)
                 }
             }
         })
+    }
+
+    private fun readBounded(response: Response, limit: Long, call: Call): String {
+        val body = response.body ?: return ""
+        val declared = declaredLength(response)
+        if (declared != null && declared > limit) {
+            call.cancel()
+            throw ARQSResponseTooLargeError(limit, declared, null, response.code)
+        }
+        val result = Buffer()
+        try {
+            while (true) {
+                if (call.isCanceled()) throw IOException("Call cancelled")
+                val n = body.source().read(result, minOf(8192L, limit - result.size + 1))
+                if (result.size > limit) {
+                    val observed = result.size
+                    result.clear()
+                    call.cancel()
+                    throw ARQSResponseTooLargeError(limit, declared, observed, response.code)
+                }
+                if (n == -1L) break
+            }
+            if (declared != null && result.size != declared) throw ProtocolException("Truncated HTTP response")
+            return try {
+                Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(result.readByteArray())).toString()
+            } catch (e: java.nio.charset.CharacterCodingException) {
+                throw ARQSProtocolError("Invalid UTF-8 HTTP response")
+            }
+        } finally { result.clear() }
     }
     private fun ensureSecureTransport() {
         val url = baseUrl.toHttpUrl()
@@ -256,8 +363,20 @@ class ARQSClient(
         }
     }
     companion object {
+        const val DEFAULT_MAX_RESPONSE_BYTES: Long = 67_108_864L
+        private fun validateLimit(value: Long) {
+            require(value in 1..(Int.MAX_VALUE.toLong() - 8)) { "Response byte limit must be positive and <= Int.MAX_VALUE - 8" }
+        }
+        private fun declaredLength(response: Response): Long? {
+            if (response.header("Transfer-Encoding") != null) return null
+            val values = response.headers.values("Content-Length")
+            if (values.isEmpty()) return null
+            val value = values.singleOrNull()?.trim()
+            if (value.isNullOrEmpty() || value.any { it !in '0'..'9' }) throw ProtocolException("Invalid Content-Length")
+            return value.toLongOrNull() ?: throw ProtocolException("Invalid Content-Length")
+        }
         fun fromIdentityFile(baseUrl: String, identityPath: File, timeout: Double = 30.0,
-            apiKeyHeader: String = "X-ARQS-API-Key", userAgent: String = "arqs-kotlin/0.1.0",
+            apiKeyHeader: String = "X-ARQS-API-Key", userAgent: String = "arqs-kotlin/0.1.1",
             transportPolicy: TransportPolicy = TransportPolicy.PREFER_HTTPS, allowLocalHttpAuth: Boolean = true,
             traceHook: ARQSTraceHook? = null): ARQSClient {
             val loaded = NodeIdentity.load(identityPath)
@@ -265,6 +384,9 @@ class ARQSClient(
                 apiKeyHeader = apiKeyHeader, userAgent = userAgent, transportPolicy = transportPolicy,
                 allowLocalHttpAuth = allowLocalHttpAuth, traceHook = traceHook).apply { adoptIdentity(loaded) }
         }
+        private fun safeDestination(base: String, location: String): String? =
+            base.toHttpUrl().resolve(location)?.newBuilder()?.username("")?.password("")
+                ?.query(null)?.fragment(null)?.build()?.toString()
         private fun swapScheme(value: String, scheme: String): String {
             val source = value.toHttpUrl()
             val port = if (source.port == HttpUrl.defaultPort(source.scheme)) HttpUrl.defaultPort(scheme) else source.port

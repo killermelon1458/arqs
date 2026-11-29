@@ -339,3 +339,90 @@ Important realities right now:
 * no third-party penetration testing or outside security audit has been completed
 
 So while the client supports authenticated API access, it should not be represented as part of a hardened or audited secure messaging stack.
+
+## HTTP hardening (Python client 1.1.0)
+
+This single-file, standard-library client now exposes `__version__ = "1.1.0"`.
+The former `arqs_api.py/1.0` user-agent was its only version marker; there is no
+Python package release configuration in this repository. Copy the current file,
+including its synchronized standalone test/notifier copies. The server version
+and Kotlin conventions version are independent.
+
+Every ordinary response, successful or unsuccessful, has a finite **64 MiB
+(67,108,864 bytes)** default budget. Configure a client and optionally override a
+poll without changing that default:
+
+```python
+from arqs_api import ARQSClient, ARQSResponseTooLargeError
+client = ARQSClient("https://relay.example", max_response_bytes=4 * 1024 * 1024)
+# Adopt/load an identity using the normal identity helpers first.
+try:
+    deliveries = client.poll_inbox(limit=10, max_response_bytes=2 * 1024 * 1024)
+except ARQSResponseTooLargeError as error:
+    print(error.limit, error.declared_length, error.observed_length, error.status_code)
+    # Choose a smaller batch or an appropriate trusted cap; no automatic ACK/retry.
+```
+
+`max_response_bytes` is also a validated, mutable client property and a keyword
+option to `from_identity_file`. Limits must be integers (not booleans) in
+`1..sys.maxsize-1`; `None` on a poll means inherit, never unlimited. Actual response
+bytes are read in chunks of at most 8192 bytes and at most the remaining budget
+plus one detection byte. Declared lengths permit early rejection but do not
+replace actual byte counting. UTF-8 characters can occupy multiple bytes. Python
+requests identity encoding and does not transparently decompress HTTP gzip.
+Malformed HTTP framing or UTF-8 raises `ARQSProtocolError`. The client validates
+chunk sizes and delimiters before reading chunk data, and bounds chunk framing
+lines and trailers separately. Standard chunked responses, extensions, and
+trailers remain supported. Conflicting Content-Length and Transfer-Encoding or
+unsupported transfer codings are rejected. Malformed successful JSON still raises
+`json.JSONDecodeError`, now without the original document or its parse position.
+All response paths close streams.
+Read timeouts, including HTTP-error body timeouts, map to `ARQSConnectionError`.
+The existing timeout remains a socket idle timeout, not an overall deadline.
+
+`ARQSResponseTooLargeError` inherits `ARQSError` and retains no response content.
+`observed_length` is a lower bound or `None` after early rejection; HTTP status
+and declared length may be unknown. No response prefix is parsed. Rejection does
+not ACK, delete, or retry. Polling is non-consuming: reduce `limit` and poll again,
+or adjust a trusted cap if a single packet is too large. TTL still applies. A
+failed send, registration, or rotation may already have committed at the server;
+do not blindly repeat it. For a caller-chosen send retry preserve packet ID and
+identical payload. A failed rotation can require recovery of identity credentials.
+
+Ordinary requests now refuse **all redirects**, including same-origin redirects.
+They raise `ARQSHTTPError` with the redirect status and an optional `redirect_url`
+containing only scheme, host, and port. A missing or malformed destination leaves
+this field unset. No credential is forwarded, no POST is
+converted to GET, and HTTPS never silently downgrades. Deployments relying on
+proxy/slash/login redirects must configure the actual final base URL explicitly.
+Credential-free transport probing still observes redirects but recommends HTTPS
+only after the normalized HTTPS candidate responds. Registration now obeys the
+transport policy because its response returns credentials: `require_https`
+blocks HTTP registration even on localhost; `prefer_https` permits the existing
+explicitly enabled literal local/private-address exception; `allow_http` remains
+an explicit cleartext choice. TLS and hostname verification are unchanged.
+
+Tracing remains opt-in via `trace_hook` / `set_trace_hook`. Event names and
+`body`/`raw_body`/`detail` keys remain, but payload fields default to `None` and
+error details are omitted. Header names and values come from a fixed allowlist.
+Trace URLs contain only the configured origin, and dynamic resource IDs in
+operation paths are replaced with placeholders. Status, operation, elapsed time,
+and safe transport error categories remain available. `trace_payloads=True`
+explicitly enables sanitized JSON for packet submission and successful inbox
+responses only. Credential/control-plane bodies (registration, rotation, link
+codes, and all error bodies) remain excluded even with opt-in. Nested recognized
+secret fields, the configured key and the normalized bearer token are redacted. Arbitrary application secrets
+inside free text cannot be inferred: payload diagnostics remain sensitive.
+The GUI's existing trace consumer still receives metadata; its raw incoming-body
+terminal display now requires explicit client payload opt-in. GUI behavior was
+not modified. `ARQSHTTPError.__str__` is status-only; explicitly accessed detail,
+response JSON and response text remain sensitive and bounded by the byte cap.
+
+A transport byte budget is **not** a process-memory guarantee. Parsed objects,
+strings, copies, retained exceptions, and concurrent calls consume additional
+memory. Mobile clients should use smaller budgets and inbox batches. The server's
+packet cap excludes delivery/envelope overhead; a packet-sized HTTP cap is too
+small even for one maximum-sized packet. The 64 MiB default accommodates the
+current default 200-packet batch (approximately 50 MiB at the default packet cap),
+not every configurable deployment. No aggregate memory, parser-depth, persistent
+retry, deduplication, automatic ACK or application-level recovery is provided.

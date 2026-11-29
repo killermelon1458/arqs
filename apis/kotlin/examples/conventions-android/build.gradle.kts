@@ -24,7 +24,7 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8) } }
 dependencies {
     if (consumerMode != "conventions") {
-        implementation("us.voidpoint.arqs:arqs-kotlin:0.1.0")
+        implementation("us.voidpoint.arqs:arqs-kotlin:0.1.1")
         androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     }
     if (consumerMode != "transport") implementation("us.voidpoint.arqs:arqs-conventions-kotlin:0.1.0")

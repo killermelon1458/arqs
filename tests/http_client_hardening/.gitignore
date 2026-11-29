@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+build/
+evidence/
+__pycache__/
+*.pem
+*.key
+*.jks
