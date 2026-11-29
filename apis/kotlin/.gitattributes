@@ -1,0 +1,4 @@
+# Preserve executable wrapper scripts across Unix and Windows checkouts.
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+*.jar binary

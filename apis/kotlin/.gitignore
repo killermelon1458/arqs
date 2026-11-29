@@ -1,0 +1,21 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# Explicitly saved local credentials and identities (examples use temporary state).
+identity.json
+identity-*.json
+*.identity.json
+credentials.json
+credentials-*.json
+secrets.properties
+keystore.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
+.arqs/
+.arqs_messages_gui/
+local-state/
+test-state/
