@@ -8,6 +8,9 @@ was added. No in-scope transport operation is intentionally left unimplemented.
 
 ## Environment and build
 
+Machine-local checkout and Android SDK paths below are represented by portable
+placeholders; replace them with your own locations.
+
 Validation ran on Linux with OpenJDK 21.0.13.1, Gradle 8.14.3, Kotlin 2.2.10,
 Python 3.12 in `/tmp/arqs-kotlin-python`, and Android SDK 36.1. Core bytecode target
 is Java 8; Android support baseline is API 26. The core builds without an Android
@@ -93,7 +96,7 @@ GRADLE_USER_HOME=/tmp/arqs-gradle-home apis/kotlin/gradlew \
 The Android consumer builds through a composite Gradle build with the same core:
 
 ```sh
-ANDROID_HOME=/home/obtuse/Android/Sdk GRADLE_USER_HOME=/tmp/arqs-gradle-home \
+ANDROID_HOME=/absolute/path/to/android-sdk GRADLE_USER_HOME=/tmp/arqs-gradle-home \
 apis/kotlin/gradlew -p apis/kotlin/examples/android \
   assembleDebug connectedDebugAndroidTest lintDebug --no-daemon
 ```
@@ -164,9 +167,9 @@ GRADLE_USER_HOME=/tmp/arqs-gradle-home apis/kotlin/gradlew \
   -p /tmp/arqs-kotlin-pom-consumer run dependencies \
   --configuration runtimeClasspath --no-daemon
 
-ANDROID_HOME=/home/obtuse/Android/Sdk GRADLE_USER_HOME=/tmp/arqs-gradle-home \
+ANDROID_HOME=/absolute/path/to/android-sdk GRADLE_USER_HOME=/tmp/arqs-gradle-home \
 apis/kotlin/gradlew -p apis/kotlin/examples/android \
-  -ParqsRepository=/home/obtuse/git/arqs/apis/kotlin/build/repository \
+  -ParqsRepository=/absolute/path/to/arqs/apis/kotlin/build/repository \
   assembleDebug lintDebug dependencies --configuration debugRuntimeClasspath --no-daemon
 ```
 

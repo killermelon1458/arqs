@@ -102,6 +102,7 @@ At the time of writing, the project includes:
 
 - the ARQS server
 - a Python HTTP API client
+- an experimental [Kotlin/JVM transport API](apis/kotlin/) for Android and JVM applications
 - a desktop messages GUI
 - a Discord DM adapter
 
@@ -110,6 +111,24 @@ The Python client exposes node registration, endpoint management, link request/r
 The included Discord adapter is currently **DM-only v1** and uses long-polling to bridge ARQS deliveries into Discord DMs. It now also applies the shared client-side header convention for adapter-originated packets and has configurable HTTP/HTTPS startup behavior.
 
 The GUI client provides a simple local messaging interface on top of the same transport model, including registration, endpoints, link codes, inbox polling, message sending, and local conversation history. It also emits convention-compliant client-side packet headers for new messages and pings while remaining compatible with older packets.
+
+## Kotlin/JVM transport API
+
+The experimental **Kotlin ARQS API v0.1.0** lives in [`apis/kotlin/`](apis/kotlin/).
+It is a low-level transport peer of the Python API, using suspending, cancellable
+HTTP operations for Android and ordinary JVM applications. It targets Java 8+
+and Android API 26+; the core library builds without an Android SDK.
+
+The Kotlin API is in early development. Its API and behavior may change as real
+Android application integration informs improvements. Its version is independent
+of the ARQS server version; v0.1.0 does not designate a repository-wide release.
+
+See the [Kotlin API guide](apis/kotlin/README.md) for building, Gradle consumption,
+identity management, linking, sending, polling and ACKs, the
+[Python parity matrix](apis/kotlin/PARITY.md) for intentional differences, and the
+[validation report](apis/kotlin/VALIDATION.md) for tested compatibility and limits.
+Use the Gradle dependency metadata or a composite source build to resolve required
+transitive dependencies; the library JAR alone is not a complete distribution.
 
 ## Project status
 

@@ -1,6 +1,6 @@
 # ARQS Kotlin transport API
 
-A Kotlin/JVM peer of `../arqs_api.py`, for Android, desktop and command-line
+An experimental Kotlin/JVM peer of `../arqs_api.py`, for Android, desktop and command-line
 applications. The ARQS HTTP protocol is authoritative. This library handles
 transport only: no AppKit, conventions enforcement, automatic ACK, deduplication,
 outbox, persistent retries, background services or application interpretation.
@@ -301,7 +301,7 @@ copying the artifact to another machine. A lone JAR or `flatDir`/`files(...)`
 dependency does not carry its transitive dependency metadata.
 
 In the Android project's `settings.gradle.kts`, add the existing local repository
-(replace the path if your checkout is elsewhere):
+(replace the placeholder with your checkout location):
 
 ```kotlin
 dependencyResolutionManagement {
@@ -309,7 +309,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven {
-            url = uri("/home/obtuse/git/arqs/apis/kotlin/build/repository")
+            url = uri("/absolute/path/to/arqs/apis/kotlin/build/repository")
             content { includeGroup("us.voidpoint.arqs") }
         }
     }
