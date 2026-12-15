@@ -1,0 +1,13 @@
+{
+  "config_version": 1,
+  "base_url": "https://arqs.voidpoint.us",
+  "node_name": "notifier",
+  "identity_path": "~/.arqs/identity.json",
+  "transport_policy": "prefer_https",
+  "allow_local_http_auth": true,
+  "timeout_seconds": 30.0,
+  "default_from_endpoint_id": null,
+  "queue_pool_dir": "~/.arqs/arqs_notify_pool",
+  "targets": {},
+  "pending_links": {}
+}
