@@ -11,11 +11,23 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "apis"))
 
-from adapters.arqs_discord_appkit_bot import DiscordBridgeState, reaction_matches  # noqa: E402
+from adapters.arqs_discord_appkit_bot import (  # noqa: E402
+    DiscordBridgeState,
+    is_stale_delivery_ack_error,
+    reaction_matches,
+)
+from arqs_api import ARQSHTTPError  # noqa: E402
 from arqs_conventions import build_reaction_key  # noqa: E402
 
 
 class DiscordAdapterReactionStateTests(unittest.TestCase):
+    def test_stale_delivery_ack_error_matches_only_expected_404(self) -> None:
+        self.assertTrue(is_stale_delivery_ack_error(ARQSHTTPError(404, "delivery not found")))
+        self.assertTrue(is_stale_delivery_ack_error(ARQSHTTPError(404, " Delivery Not Found ")))
+        self.assertFalse(is_stale_delivery_ack_error(ARQSHTTPError(404, "endpoint not found")))
+        self.assertFalse(is_stale_delivery_ack_error(ARQSHTTPError(403, "delivery not owned by node")))
+        self.assertFalse(is_stale_delivery_ack_error(RuntimeError("delivery not found")))
+
     def test_outbound_message_reaction_state_round_trips(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             path = Path(tmpdir) / "discord_state.json"

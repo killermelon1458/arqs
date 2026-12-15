@@ -124,6 +124,12 @@ def to_iso(value: datetime) -> str:
     return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def is_stale_delivery_ack_error(exc: BaseException) -> bool:
+    if not isinstance(exc, ARQSHTTPError):
+        return False
+    return exc.status_code == 404 and str(exc.detail).strip().lower() == "delivery not found"
+
+
 def parse_datetime(value: str | None) -> datetime | None:
     if value in (None, ""):
         return None
@@ -1520,10 +1526,23 @@ if commands is not None:  # pragma: no branch
             for delivery in deliveries:
                 await self.handle_delivery(delivery)
 
+        async def ack_delivery_handled(self, delivery_id: str) -> bool:
+            try:
+                await asyncio.to_thread(self.app.require_client().ack_delivery, delivery_id, status="handled")
+            except ARQSHTTPError as exc:
+                if is_stale_delivery_ack_error(exc):
+                    logger.info(
+                        "delivery %s was already acknowledged or removed before ACK; treating ACK as complete",
+                        delivery_id,
+                    )
+                    return False
+                raise
+            return True
+
         async def handle_delivery(self, delivery: Delivery) -> None:
             delivery_id = str(delivery.delivery_id)
             if self.state.has_seen_delivery(delivery_id):
-                await asyncio.to_thread(self.app.require_client().ack_delivery, delivery_id, status="handled")
+                await self.ack_delivery_handled(delivery_id)
                 return
             packet = delivery.packet
             binding = self.state.get_binding_by_local_endpoint(str(packet.to_endpoint_id))
@@ -1537,7 +1556,7 @@ if commands is not None:  # pragma: no branch
                     )
                     return
                 links_logger.warning("acknowledging delivery for unknown local endpoint %s", packet.to_endpoint_id)
-                await asyncio.to_thread(self.app.require_client().ack_delivery, delivery_id, status="handled")
+                await self.ack_delivery_handled(delivery_id)
                 return
             if not binding.can_receive:
                 links_logger.warning(
@@ -1550,7 +1569,7 @@ if commands is not None:  # pragma: no branch
                 self.state.upsert_binding(binding)
                 self.state.mark_seen_delivery(delivery_id)
                 self.state.save()
-                await asyncio.to_thread(self.app.require_client().ack_delivery, delivery_id, status="handled")
+                await self.ack_delivery_handled(delivery_id)
                 return
             if await self.handle_receipt_delivery(binding, delivery):
                 self.state.set_active_binding(binding.discord_user_id, binding.binding_id)
@@ -1558,7 +1577,7 @@ if commands is not None:  # pragma: no branch
                 self.state.upsert_binding(binding)
                 self.state.mark_seen_delivery(delivery_id)
                 self.state.save()
-                await asyncio.to_thread(self.app.require_client().ack_delivery, delivery_id, status="handled")
+                await self.ack_delivery_handled(delivery_id)
                 return
             rendered = self.render_inbound_packet(binding, delivery)
             sent_messages = await self.send_user_dm(binding.discord_user_id, rendered)
@@ -1602,7 +1621,7 @@ if commands is not None:  # pragma: no branch
             self.state.upsert_binding(binding)
             self.state.mark_seen_delivery(delivery_id)
             self.state.save()
-            await asyncio.to_thread(self.app.require_client().ack_delivery, delivery_id, status="handled")
+            await self.ack_delivery_handled(delivery_id)
 
         async def handle_reaction_delivery(self, binding: Binding, delivery: Delivery) -> bool:
             packet_type = self.packet_type_for_delivery(delivery)
