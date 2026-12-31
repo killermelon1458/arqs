@@ -169,3 +169,7 @@ script/client
 At a high level, ARQS sits in the middle as a reusable transport layer: it handles authentication, routing, and queued delivery while clients and adapters decide what the payload means and how to present or act on it.
 
 That separation is the main design goal. Scripts can stay simple, while richer clients and bridges can build on the same underlying message path.
+
+## License
+
+ARQS is licensed under the [Apache License, Version 2.0](LICENSE) (SPDX: `Apache-2.0`). This covers the server, the client libraries, the adapters and clients, the tests and the documentation. The bundled Gradle wrapper (`apis/kotlin/gradlew*`, `apis/kotlin/gradle/wrapper/`) is third-party Gradle code, also under Apache-2.0.

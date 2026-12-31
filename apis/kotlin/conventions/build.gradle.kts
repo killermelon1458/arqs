@@ -46,5 +46,7 @@ tasks.register<Sync>("localMavenRepository") {
     from(layout.buildDirectory.file("publications/library/module.json")) { rename { "arqs-conventions-kotlin-$version.module" } }
 }
 publishing { publications {
-    create<MavenPublication>("library") { artifactId = "arqs-conventions-kotlin"; from(components["java"]) }
+    create<MavenPublication>("library") { artifactId = "arqs-conventions-kotlin"; from(components["java"])
+        pom { licenses { license { name.set("Apache-2.0"); url.set("https://www.apache.org/licenses/LICENSE-2.0.txt") } } }
+    }
 } }

@@ -42,7 +42,10 @@ tasks.withType<AbstractArchiveTask>().configureEach {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
 }
-publishing { publications { create<MavenPublication>("library") { from(components["java"]) } }
+publishing { publications { create<MavenPublication>("library") {
+    from(components["java"])
+    pom { licenses { license { name.set("Apache-2.0"); url.set("https://www.apache.org/licenses/LICENSE-2.0.txt") } } }
+} }
     repositories { maven { name = "localBuild"; url = uri(layout.buildDirectory.dir("repository")) } }
 }
 
